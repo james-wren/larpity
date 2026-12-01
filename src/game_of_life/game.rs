@@ -1,54 +1,68 @@
-use ratatui::widgets::canvas::{Canvas, Line};
+use rand::{RngExt, SeedableRng};
+use ratatui::widgets::canvas::{Canvas, Points};
 use ratatui::{self, Frame, layout::Rect};
-use ratatui::symbols::Marker;
+use ratatui::symbols::{Marker};
+use rand::rngs::StdRng;
 use ratatui::style::Color;
 
+const SEED: u64 = 7678873464738273839;
 
 pub fn render_sim(frame: &mut Frame, area: Rect){
-    let width = usize::from(area.width);
-    let height = usize::from(area.height);
+    let width = u32::from(area.width);
+    let height = u32::from(area.height);
     
     let width_f = f64::from(area.width);
     let height_f = f64::from(area.height);
+
+    let cells = init_cells(SEED, width, height);
 
     let canvas = Canvas::default()
         .x_bounds([0.0, width_f])
         .y_bounds([0.0, height_f])
         .marker(Marker::Block)
         .paint(|ctx| {
-            
+            for cell in &cells {
+                if cell.alive {
+                    ctx.draw(&Points{
+                        coords: &[(f64::from(cell.x), f64::from(cell.y))],
+                        color: Color::White,
+                    });
+                }
+            }
         });
 
         frame.render_widget(canvas, area);
 }
 
-fn init_cells(seed: usize, width: usize, height: usize) -> Vec<Cell>{
+fn init_cells(seed: u64, width: u32, height: u32) -> Vec<Cell>{
     let mut cells = Vec::new();
 
-    for y in 0..width {
-        for x in 0..height{
-            cells.push(Cell {
-                x,
-                y,
-                alive: false,
-                switch: false,
-            });
+    for y in 0..height {
+        for x in 0..width{
+            cells.push(Cell::new(x, y));
         }
     }
 
+    let mut rng = StdRng::seed_from_u64(seed);
+
+    for i in 0..cells.len() {
+        if rng.random_bool(0.3) {
+            cells[i].alive = true;
+        }
+    } 
     return cells
 }
 
 #[derive(Clone, Copy)]
 struct Cell {
-    pub x: usize,
-    pub y: usize,
+    pub x: u32,
+    pub y: u32,
     pub alive: bool,
     pub switch: bool,
 }
 
 impl Cell {
-    pub fn new(x: usize, y: usize) -> Self {
+    pub fn new(x: u32, y: u32) -> Self {
         Self {
             x,
             y,
@@ -64,5 +78,9 @@ impl Cell {
         } else {
             self.switch = true;
         }
+    }
+
+    pub fn check(cells: Vec<Cell>){
+
     }
 }
