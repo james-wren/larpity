@@ -5,6 +5,8 @@ use ratatui::style::Stylize;
 use ratatui::{DefaultTerminal, Frame};
 use ratatui;
 
+mod game;
+
 pub fn start(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
     loop {
         terminal.draw(|frame|{
@@ -29,4 +31,6 @@ fn render_game_body(frame: &mut Frame, area: Rect) {
 
     let inner = block.inner(area);
     frame.render_widget(block, area);
+
+    game::render_sim(frame, inner);
 }
