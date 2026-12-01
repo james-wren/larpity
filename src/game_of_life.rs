@@ -1,3 +1,4 @@
+use ratatui::crossterm::event::{self, Event, KeyCode, KeyEventKind};
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::text::Line;
 use ratatui::widgets::Block;
@@ -12,6 +13,15 @@ pub fn start(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
         terminal.draw(|frame|{
             render_sim(frame);
         })?;
+
+        if let Event::Key(key) = event::read()? {
+            if key.kind != KeyEventKind::Press {
+                continue;
+            }
+            if key.code == KeyCode::Char('q') {
+                break Ok(());
+            }
+        }
     }
 }
 
