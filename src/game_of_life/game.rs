@@ -7,21 +7,21 @@ use ratatui::style::Color;
 
 const SEED: u64 = 7678873464738273839;
 
-pub fn render_sim(frame: &mut Frame, area: Rect){
+pub fn render_sim(frame: &mut Frame, area: Rect, cells: &mut Option<Vec<Cell>>){
     let width = u32::from(area.width);
     let height = u32::from(area.height);
     
     let width_f = f64::from(area.width);
     let height_f = f64::from(area.height);
 
-    let cells = init_cells(SEED, width, height);
+    let cells = cells.get_or_insert_with(||{init_cells(SEED, width, height)}); 
 
     let canvas = Canvas::default()
         .x_bounds([0.0, width_f])
         .y_bounds([0.0, height_f])
         .marker(Marker::Block)
         .paint(|ctx| {
-            for cell in &cells {
+            for cell in cells.iter() {
                 if cell.alive {
                     ctx.draw(&Points{
                         coords: &[(f64::from(cell.x), f64::from(cell.y))],
@@ -34,7 +34,7 @@ pub fn render_sim(frame: &mut Frame, area: Rect){
         frame.render_widget(canvas, area);
 }
 
-fn init_cells(seed: u64, width: u32, height: u32) -> Vec<Cell>{
+pub fn init_cells(seed: u64, width: u32, height: u32) -> Vec<Cell>{
     let mut cells = Vec::new();
 
     for y in 0..height {
@@ -54,7 +54,7 @@ fn init_cells(seed: u64, width: u32, height: u32) -> Vec<Cell>{
 }
 
 #[derive(Clone, Copy)]
-struct Cell {
+pub struct Cell {
     pub x: u32,
     pub y: u32,
     pub alive: bool,

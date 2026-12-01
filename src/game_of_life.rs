@@ -9,9 +9,11 @@ use ratatui;
 mod game;
 
 pub fn start(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
+    let mut cells: Option<Vec<game::Cell>> = None;
+
     loop {
         terminal.draw(|frame|{
-            render_sim(frame);
+            render_sim(frame, &mut cells);
         })?;
 
         if let Event::Key(key) = event::read()? {
@@ -25,7 +27,7 @@ pub fn start(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
     }
 }
 
-fn render_sim(frame: &mut Frame) {
+fn render_sim(frame: &mut Frame, cells: &mut Option<Vec<game::Cell>>) {
     let vertical = Layout::vertical([Constraint::Length(1), Constraint::Fill(1)]).spacing(1);
     let [top, main] = frame.area().layout(&vertical);
 
@@ -33,14 +35,14 @@ fn render_sim(frame: &mut Frame) {
     
     frame.render_widget(title, top);
 
-    render_game_body(frame, main);
+    render_game_body(frame, main, cells);
 }
 
-fn render_game_body(frame: &mut Frame, area: Rect) {
+fn render_game_body(frame: &mut Frame, area: Rect, cells: &mut Option<Vec<game::Cell>>) {
     let block = Block::bordered();
 
     let inner = block.inner(area);
     frame.render_widget(block, area);
 
-    game::render_sim(frame, inner);
+    game::render_sim(frame, inner, cells);
 }
