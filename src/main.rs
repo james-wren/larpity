@@ -1,6 +1,5 @@
 mod menu;
 pub mod game_of_life;
-
 use ratatui::{DefaultTerminal, crossterm::{event::{self, Event, KeyCode, KeyEventKind}}, widgets::ListState};
 use crate::menu::select_page;
 
@@ -17,7 +16,7 @@ fn larpity(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
         terminal.draw(|frame|{
             menu::render_menu(frame, &mut list_state);
         })?;
-
+    
         if let Event::Key(key) = event::read()? {
             if key.kind != KeyEventKind::Press {
                 continue;
