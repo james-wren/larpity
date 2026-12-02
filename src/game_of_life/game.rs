@@ -5,7 +5,7 @@ use ratatui::symbols::{Marker};
 use rand::rngs::StdRng;
 use ratatui::style::Color;
 
-const SEED: u64 = 7678873464738273839;
+const SEED: u64 = 63427882734682328;
 
 pub fn render_sim(frame: &mut Frame, area: Rect, cells: &mut Option<Vec<Cell>>){
     let width = u32::from(area.width);
@@ -15,6 +15,14 @@ pub fn render_sim(frame: &mut Frame, area: Rect, cells: &mut Option<Vec<Cell>>){
     let height_f = f64::from(area.height);
 
     let cells = cells.get_or_insert_with(||{init_cells(SEED, width, height)}); 
+
+    for cell in cells.iter_mut() {
+        cell.toggle();
+    }
+
+    for i in 0..cells.len() {
+        Cell::test_surround(cells, width, i);
+    }
 
     let canvas = Canvas::default()
         .x_bounds([0.0, width_f])
@@ -46,7 +54,7 @@ pub fn init_cells(seed: u64, width: u32, height: u32) -> Vec<Cell>{
     let mut rng = StdRng::seed_from_u64(seed);
 
     for i in 0..cells.len() {
-        if rng.random_bool(0.3) {
+        if rng.random_bool(0.2) {
             cells[i].alive = true;
         }
     } 
@@ -75,12 +83,43 @@ impl Cell {
         if self.switch {
             self.alive = !self.alive;
             self.switch = false;
-        } else {
-            self.switch = true;
         }
     }
 
-    pub fn check(cells: Vec<Cell>){
+    pub fn test_surround(cells: &mut [Cell], width: u32, i: usize){
+        let mut count = 0;
+        if i > width as usize && i + width as usize + 1 < cells.len() {
+            if cells[i-1].alive {
+                count += 1;
+            }
+            if cells[i+1].alive {
+                count += 1;
+            }
+            if cells[i - width as usize].alive {
+                count += 1;
+            }
+            if cells[i - width as usize + 1].alive {
+                count += 1;
+            }
+            if cells[i - width as usize - 1].alive {
+                count += 1;
+            }
+            if cells[i + width as usize].alive {
+                count += 1;
+            }
+            if cells[i + width as usize + 1].alive {
+                count += 1;
+            }
+            if cells[i + width as usize - 1].alive {
+                count += 1;
+            }
+        }
+
+        if ((count < 2) | (count > 3)) & (cells[i].alive) {
+            cells[i].switch = true; // Kill
+        } else if (count == 3) & (!cells[i].alive) {
+            cells[i].switch = true; // Revive
+        }
 
     }
 }

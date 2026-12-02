@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use ratatui::crossterm::event::{self, Event, KeyCode, KeyEventKind};
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::text::Line;
@@ -16,12 +18,14 @@ pub fn start(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
             render_sim(frame, &mut cells);
         })?;
 
-        if let Event::Key(key) = event::read()? {
-            if key.kind != KeyEventKind::Press {
-                continue;
-            }
-            if key.code == KeyCode::Char('q') {
-                break Ok(());
+        if event::poll(Duration::from_millis(100))? {
+            if let Event::Key(key) = event::read()? {
+                if key.kind != KeyEventKind::Press {
+                    continue;
+                }
+                if key.code == KeyCode::Char('q') {
+                    break Ok(());
+                }
             }
         }
     }
