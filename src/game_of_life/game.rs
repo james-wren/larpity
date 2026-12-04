@@ -5,7 +5,8 @@ use ratatui::symbols::{Marker};
 use rand::rngs::StdRng;
 use ratatui::style::Color;
 
-const SEED: u64 = 63427882734682328;
+const SEED: u64 = 7;
+const INVALID: usize = usize::MAX;
 
 pub fn render_sim(frame: &mut Frame, area: Rect, cells: &mut Option<Vec<Cell>>){
     let width = u32::from(area.width);
@@ -15,6 +16,11 @@ pub fn render_sim(frame: &mut Frame, area: Rect, cells: &mut Option<Vec<Cell>>){
     let height_f = f64::from(area.height);
 
     let cells = cells.get_or_insert_with(||{init_cells(SEED, width, height)}); 
+
+    if cells.len() >= (width * height) as usize {
+        cells.truncate((width * height) as usize);
+
+    }
 
     for cell in cells.iter_mut() {
         cell.toggle();
@@ -88,29 +94,87 @@ impl Cell {
 
     pub fn test_surround(cells: &mut [Cell], width: u32, i: usize){
         let mut count = 0;
-        if i > width as usize && i + width as usize + 1 < cells.len() {
-            if cells[i-1].alive {
-                count += 1;
+        let cell_len = cells.len();
+        let w = width as usize;
+
+        let blc  = i == 0;
+        let brc  = w - 1 == i;
+        let tlc = (cell_len - w) == i;
+        let trc = cell_len - 1 == i;
+
+        let te = i >= cell_len - w;
+        let be = i < w;
+        let re = i % w == w - 1;
+        let le =  i % w == 0;
+
+        
+        let mut neighbors = [INVALID; 8];
+
+        match () {
+            _ if blc => {
+                neighbors[1] = i + 1;
+                neighbors[3] = i + w;
+                neighbors[7] = i + w + 1;
+            },
+            _ if brc => {
+                neighbors[0] = i - 1;
+                neighbors[3] = i + w;
+                neighbors[5] = i + w - 1;
+            },
+            _ if tlc => {
+                neighbors[1] = i + 1;
+                neighbors[2] = i - w;
+                neighbors[6] = i - w + 1;
+            },
+            _ if trc => {
+                neighbors[0] = i - 1;
+                neighbors[2] = i - w;
+                neighbors[4] = i - w - 1;
+            },
+
+            _ if te => {
+                neighbors[0] = i - 1;
+                neighbors[1] = i + 1;
+                neighbors[2] = i - w;
+                neighbors[4] = i - w - 1;
+                neighbors[6] = i - w + 1;
+            },
+            _ if be => {
+                neighbors[0] = i - 1;
+                neighbors[1] = i + 1;
+                neighbors[3] = i + w;
+                neighbors[5] = i + w - 1;
+                neighbors[7] = i + w + 1;
+            },
+            _ if re => {
+                neighbors[0] = i - 1;
+                neighbors[2] = i - w;
+                neighbors[3] = i + w;
+                neighbors[4] = i - w - 1;
+                neighbors[5] = i + w - 1;
+            },
+            _ if le => {
+                neighbors[1] = i + 1;
+                neighbors[2] = i - w;
+                neighbors[3] = i + w;
+                neighbors[6] = i - w + 1;
+                neighbors[7] = i + w + 1;
+            },
+
+            _ => {
+                neighbors[0] = i - 1;
+                neighbors[1] = i + 1;
+                neighbors[2] = i - w;
+                neighbors[3] = i + w;
+                neighbors[4] = i - w - 1;
+                neighbors[5] = i + w - 1;
+                neighbors[6] = i - w + 1;
+                neighbors[7] = i + w + 1;
             }
-            if cells[i+1].alive {
-                count += 1;
-            }
-            if cells[i - width as usize].alive {
-                count += 1;
-            }
-            if cells[i - width as usize + 1].alive {
-                count += 1;
-            }
-            if cells[i - width as usize - 1].alive {
-                count += 1;
-            }
-            if cells[i + width as usize].alive {
-                count += 1;
-            }
-            if cells[i + width as usize + 1].alive {
-                count += 1;
-            }
-            if cells[i + width as usize - 1].alive {
+        } 
+
+        for n in neighbors {
+            if n != INVALID && cells[n].alive {
                 count += 1;
             }
         }
@@ -120,6 +184,5 @@ impl Cell {
         } else if (count == 3) & (!cells[i].alive) {
             cells[i].switch = true; // Revive
         }
-
     }
 }
