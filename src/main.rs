@@ -14,7 +14,7 @@ fn larpity(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
 
     let mut settings = [
             menu::SettOptions {
-                name: String::from("Theme"),
+                name: String::from("Color Theme"),
                 options: [
                     String::from("Original"),
                     String::from("Moss"),
@@ -24,6 +24,11 @@ fn larpity(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
                 ].to_vec(),
                 selected: 0,
             },
+            menu::SettOptions {
+                name: String::from("Seed"),
+                options: (0..=1000).map(|n| n.to_string()).collect(),
+                selected: 0
+            }
         ].to_vec();
 
     loop {

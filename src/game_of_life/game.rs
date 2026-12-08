@@ -5,17 +5,16 @@ use ratatui::symbols::{Marker};
 use rand::rngs::StdRng;
 use ratatui::style::Color;
 
-const SEED: u64 = 7;
 const INVALID: usize = usize::MAX;
 
-pub fn render_sim(frame: &mut Frame, area: Rect, cells: &mut Option<Vec<Cell>>, color_theme: usize){
+pub fn render_sim(frame: &mut Frame, area: Rect, cells: &mut Option<Vec<Cell>>, color_theme: usize, seed: u64){
     let width = u32::from(area.width);
     let height = u32::from(area.height);
     
     let width_f = f64::from(area.width);
     let height_f = f64::from(area.height);
 
-    let cells = cells.get_or_insert_with(||{init_cells(SEED, width, height)}); 
+    let cells = cells.get_or_insert_with(||{init_cells(seed, width, height)}); 
 
     if cells.len() >= (width * height) as usize {
         cells.truncate((width * height) as usize);
@@ -57,7 +56,7 @@ pub fn init_cells(seed: u64, width: u32, height: u32) -> Vec<Cell>{
         }
     }
 
-    let mut rng = StdRng::seed_from_u64(seed);
+    let mut rng = StdRng::seed_from_u64(seed * 524287);
 
     for i in 0..cells.len() {
         if rng.random_bool(0.2) {
