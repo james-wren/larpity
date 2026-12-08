@@ -10,12 +10,12 @@ use ratatui;
 
 mod game;
 
-pub fn start(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
+pub fn start(terminal: &mut DefaultTerminal, color: usize) -> std::io::Result<()> {
     let mut cells: Option<Vec<game::Cell>> = None;
 
     loop {
         terminal.draw(|frame|{
-            render_sim(frame, &mut cells);
+            render_sim(frame, &mut cells, color);
         })?;
 
         if event::poll(Duration::from_millis(100))? {
@@ -31,7 +31,7 @@ pub fn start(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
     }
 }
 
-fn render_sim(frame: &mut Frame, cells: &mut Option<Vec<game::Cell>>) {
+fn render_sim(frame: &mut Frame, cells: &mut Option<Vec<game::Cell>>, color: usize) {
     let vertical = Layout::vertical([Constraint::Length(1), Constraint::Fill(1)]).spacing(1);
     let [top, main] = frame.area().layout(&vertical);
 
@@ -39,14 +39,14 @@ fn render_sim(frame: &mut Frame, cells: &mut Option<Vec<game::Cell>>) {
     
     frame.render_widget(title, top);
 
-    render_game_body(frame, main, cells);
+    render_game_body(frame, main, cells, color);
 }
 
-fn render_game_body(frame: &mut Frame, area: Rect, cells: &mut Option<Vec<game::Cell>>) {
+fn render_game_body(frame: &mut Frame, area: Rect, cells: &mut Option<Vec<game::Cell>>, color: usize) {
     let block = Block::bordered();
 
     let inner = block.inner(area);
     frame.render_widget(block, area);
 
-    game::render_sim(frame, inner, cells);
+    game::render_sim(frame, inner, cells, color);
 }

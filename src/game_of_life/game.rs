@@ -8,7 +8,7 @@ use ratatui::style::Color;
 const SEED: u64 = 7;
 const INVALID: usize = usize::MAX;
 
-pub fn render_sim(frame: &mut Frame, area: Rect, cells: &mut Option<Vec<Cell>>){
+pub fn render_sim(frame: &mut Frame, area: Rect, cells: &mut Option<Vec<Cell>>, color_theme: usize){
     let width = u32::from(area.width);
     let height = u32::from(area.height);
     
@@ -23,7 +23,7 @@ pub fn render_sim(frame: &mut Frame, area: Rect, cells: &mut Option<Vec<Cell>>){
     }
 
     for cell in cells.iter_mut() {
-        cell.toggle();
+        cell.toggle(color_theme);
     }
 
     for i in 0..cells.len() {
@@ -39,7 +39,7 @@ pub fn render_sim(frame: &mut Frame, area: Rect, cells: &mut Option<Vec<Cell>>){
                 if cell.alive {
                     ctx.draw(&Points{
                         coords: &[(f64::from(cell.x), f64::from(cell.y))],
-                        color: Color::White,
+                        color: cell.color,
                     });
                 }
             }
@@ -73,6 +73,7 @@ pub struct Cell {
     pub y: u32,
     pub alive: bool,
     pub switch: bool,
+    pub color: Color,
 }
 
 impl Cell {
@@ -82,13 +83,59 @@ impl Cell {
             y,
             alive: false,
             switch: false,
+            color: Color::Red,
         }
     }
 
-    pub fn toggle(&mut self) {
+    fn match_by_theme(&mut self, i: usize) -> Color {
+        return match i {
+            1 => match self.color {
+                Color::Black => Color::Rgb(181, 199, 142),
+                Color::Rgb(181, 199, 142) => Color::Rgb(138, 154, 91),
+                Color::Rgb(138, 154, 91) => Color::Rgb(86, 125, 70),
+                Color::Rgb(86, 125, 70) => Color::Rgb(38, 61, 33),
+                Color::Rgb(38, 61, 33) => Color::Rgb(38, 61, 33),
+                _ => Color::Rgb(38, 61, 33),
+            },
+
+            2 => match self.color {
+                Color::Black => Color::Rgb(255, 244, 143),
+                Color::Rgb(255, 244, 143) => Color::Rgb(255, 221, 51),
+                Color::Rgb(255, 221, 51) => Color::Rgb(204, 170, 0),
+                Color::Rgb(204, 170, 0) => Color::Rgb(85, 71, 14),
+                Color::Rgb(85, 71, 14) => Color::Rgb(85, 71, 14),
+                _ => Color::Rgb(85, 71, 14),
+            },
+
+            3 => match self.color {
+                Color::Black => Color::Rgb(242, 118, 109),
+                Color::Rgb(242, 118, 109) => Color::Rgb(252, 99, 28),
+                Color::Rgb(252, 99, 28) => Color::Rgb(237, 34, 19),
+                Color::Rgb(237, 34, 19) => Color::DarkGray,
+                Color::DarkGray => Color::DarkGray,
+                _ => Color::DarkGray
+            },
+            4 => match self.color {
+                Color::Black => Color::Rgb(153, 235, 255),
+                Color::Rgb(153, 235, 255) => Color::Rgb(38, 180, 235),
+                Color::Rgb(38, 180, 235) => Color::Rgb(19, 90, 189),
+                Color::Rgb(19, 90, 189) => Color::Rgb(12, 35, 79),
+                Color::Rgb(12, 35, 79) => Color::Rgb(12, 35, 79),
+                _ => Color::Rgb(12, 35, 79),
+            }
+            0 | _ => Color::Gray,
+        }
+    }
+
+    pub fn toggle(&mut self, i: usize) {
         if self.switch {
             self.alive = !self.alive;
             self.switch = false;
+        }
+        if !self.alive {
+            self.color = Color::Black
+        } else {
+            self.color = self.match_by_theme(i)
         }
     }
 
