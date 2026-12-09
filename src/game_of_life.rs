@@ -6,7 +6,6 @@ use ratatui::text::Line;
 use ratatui::widgets::Block;
 use ratatui::style::Stylize;
 use ratatui::{DefaultTerminal, Frame};
-use ratatui;
 
 mod game;
 

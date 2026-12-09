@@ -3,6 +3,8 @@ use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::Frame;
 use ratatui::style::{Color, Modifier};
 use ratatui::widgets::{Block, List, ListState, Paragraph};
+use crate::settings::SETTINGS;
+use crate::game_of_life;
 
 const TITLE: &str = r#"
                                                             ______                                                           
@@ -22,9 +24,15 @@ const TITLE: &str = r#"
                                             ('q' to quit, arrow keys to navigate)                                                
 "#;
 
-use crate::game_of_life;
+pub fn select_page(terminal: &mut DefaultTerminal, i: Option<i32>) -> std::io::Result<()> {
+    let settings = SETTINGS.lock().unwrap();
+    match i {
+        Some(0) => game_of_life::start(terminal, settings[0].selected, settings[1].selected as u64),
+        _ => Ok(()),
+    }
+}
 
-pub fn render_menu(frame: &mut Frame, list_state: &mut ListState) {
+pub fn render_page(frame: &mut Frame, list_state: &mut ListState, page: usize) {
     let vertical = Layout::vertical([Constraint::Length(16), Constraint::Fill(1)]).spacing(1);
     let [top, main] = frame.area().layout(&vertical);
 
@@ -32,16 +40,21 @@ pub fn render_menu(frame: &mut Frame, list_state: &mut ListState) {
 
     frame.render_widget(title.centered(), top);
 
-    render_body_block(frame, main, list_state);
+    render_body_block(frame, main, list_state, page);
 }
 
-fn render_body_block(frame: &mut Frame, area: Rect, list_state: &mut ListState){
+fn render_body_block(frame: &mut Frame, area: Rect, list_state: &mut ListState, page: usize){
     let block = Block::bordered().title("Select an application (enter to select, right arrow to modify settings)");
 
     let inner = block.inner(area);
     frame.render_widget(block, area);
 
-    render_app_list(frame, inner, list_state);
+    match page {
+        0 => render_app_list(frame, inner, list_state),
+        1 => render_settings_list(frame, inner, list_state),
+        _ => {}
+    }
+    
 }
 
 fn render_app_list(frame: &mut Frame, area: Rect, list_state: &mut ListState){
@@ -54,43 +67,10 @@ fn render_app_list(frame: &mut Frame, area: Rect, list_state: &mut ListState){
     frame.render_stateful_widget(list, area, list_state);
 }
 
-pub fn select_page(terminal: &mut DefaultTerminal, i: Option<i32>, settings: &Vec<SettOptions>) -> std::io::Result<()> {
-    match i {
-        Some(0) => game_of_life::start(terminal, settings[0].selected, settings[1].selected as u64),
-        _ => Ok(()),
-    }
-}
-
-#[derive(Clone)]
-pub struct SettOptions {
-    pub name: String,
-    pub options: Vec<String>,
-    pub selected: usize,
-}
-
-pub fn render_settings(frame: &mut Frame, settings: Vec<SettOptions>, list_state: &mut ListState){
-    let vertical = Layout::vertical([Constraint::Length(16), Constraint::Fill(1)]).spacing(1);
-    let [top, main] = frame.area().layout(&vertical);
-
-    let title = Paragraph::new(TITLE);
-
-    frame.render_widget(title.centered(), top);
-
-    render_settings_body(frame, main,settings, list_state);
-}
-
-fn render_settings_body(frame: &mut Frame, area: Rect, settings: Vec<SettOptions>, list_state: &mut ListState){
-    let block = Block::bordered().title("Modify settings (<-/-> to change a setting, enter to confirm settings)");
-
-    let inner = block.inner(area);
-    frame.render_widget(block, area);
-
-    render_settings_list(frame, inner, settings,  list_state);
-}
-
-fn render_settings_list(frame: &mut Frame, area: Rect, settings: Vec<SettOptions>, list_state: &mut ListState){
-    let mut items:Vec<String>   = Vec::with_capacity(settings.len());
-    for s in &settings {
+fn render_settings_list(frame: &mut Frame, area: Rect, list_state: &mut ListState){
+    let settings = SETTINGS.lock().unwrap();
+    let mut items: Vec<String> = Vec::with_capacity(settings.len());
+    for s in settings.iter() {
         let selected = &s.options[s.selected];
 
         let padding = (area.width as usize).saturating_sub(
